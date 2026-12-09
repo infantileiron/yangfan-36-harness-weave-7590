@@ -62,10 +62,10 @@
     },
     {
       "key": "tension",
-      "label": "经线张力相对值",
+      "label": "经线张力原始读数",
       "type": "number",
       "min": 0,
-      "max": 12,
+      "max": 27,
       "optional": false
     },
     {
@@ -90,6 +90,16 @@
       "type": "number",
       "min": 0,
       "max": 1,
+      "optional": true
+    },
+    {
+      "key": "gauge",
+      "label": "张力尺",
+      "type": "text",
+      "choices": [
+        "旧尺",
+        "新尺"
+      ],
       "optional": true
     }
   ],
@@ -124,6 +134,18 @@
     {
       "key": "loom",
       "label": "织台"
+    },
+    {
+      "key": "tension",
+      "label": "张力原始读数"
+    },
+    {
+      "key": "gauge",
+      "label": "张力尺"
+    },
+    {
+      "key": "tension_physical",
+      "label": "同口径张力"
     },
     {
       "key": "risk",

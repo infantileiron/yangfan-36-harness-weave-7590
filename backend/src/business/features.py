@@ -1,6 +1,17 @@
 import numpy as np
 
+from .gauges import physical_tension
+
 FEATURES = ("tension", "opening", "repeat")
+
+
+def feature_row(row):
+    """张力统一换算到旧尺物理口径，开口与周期为直接测量量。"""
+    return [
+        physical_tension(row["tension"], row.get("gauge", "旧尺")),
+        row["opening"],
+        row["repeat"],
+    ]
 
 
 class WeaveFeatures:
@@ -13,7 +24,7 @@ class WeaveFeatures:
 
     @staticmethod
     def raw(rows):
-        return np.array([[row[key] for key in FEATURES] for row in rows])
+        return np.array([feature_row(row) for row in rows])
 
     def transform(self, rows, crossed):
         values = (self.raw(rows) - self.center) / self.scale

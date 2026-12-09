@@ -2,6 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from src.business.gauges import validate_rows
 from src.business.profile import PROFILE
 from src.config.settings import Session
 from src.models.dataset import Dataset
@@ -45,7 +46,10 @@ def save_in(db, name, rows, author, audit=True):
 def ingest(name, contents, author):
     try:
         rows = parse_csv(contents, PROFILE["columns"])
+        validate_rows(rows)
     except ValueError as exc:
+        with Session.begin() as db:
+            record(db, author, "dataset_rejected", name)
         raise HTTPException(422, str(exc)) from exc
     with Session.begin() as db:
         item, created = save_in(db, name, rows, author)

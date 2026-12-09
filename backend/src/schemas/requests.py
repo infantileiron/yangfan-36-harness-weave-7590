@@ -17,7 +17,7 @@ class Login(Request):
 
 class Import(Request):
     name: Name
-    csv: Annotated[str, StringConstraints(min_length=1, max_length=1_000_000)]
+    csv: Annotated[str, StringConstraints(min_length=1, max_length=2_000_000)]
 
 
 class RunRequest(Request):

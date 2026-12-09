@@ -18,5 +18,5 @@ def demo_rows():
                 fault = int(rng.random() < 1 / (1 + exp(-logit)))
             loom = "ZS-1" if tag == "P" and idx < 4 else f"ZS-{idx % 3 + 1}"
             rows.append(dict(sample_id=f"ZS-{tag}{idx+1:02d}",split=split,loom=loom,
-                             tension=tension,opening=opening,repeat=repeat,fault=fault))
+                             tension=tension,opening=opening,repeat=repeat,fault=fault,gauge="旧尺"))
     return rows

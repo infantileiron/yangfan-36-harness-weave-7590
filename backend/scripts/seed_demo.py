@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 
 from migrations.bootstrap import migrate
 from src.business.demo import demo_rows
+from src.business.gauges import validate_rows
 from src.business.profile import PROFILE
 from src.config.settings import Session, engine
 from src.constants.workflow import Role
@@ -18,7 +19,7 @@ PASSWORD = "Yangfan-demo-2026"
 
 def seed():
     columns = PROFILE["columns"]
-    rows = parse_csv(render_csv(demo_rows(), [column["key"] for column in columns]), columns)
+    rows = validate_rows(parse_csv(render_csv(demo_rows(), [column["key"] for column in columns]), columns))
     with Session.begin() as db:
         for role in Role:
             email = f"{role.value}@demo.local"

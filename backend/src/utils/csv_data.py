@@ -4,13 +4,29 @@ import io
 import json
 import math
 
+from src.business.gauges import DEFAULT_GAUGE
+
+
+def _accepted_headers(keys, columns):
+    """表头可省略末尾连续的可空列（历史交班表没有 gauge 列）。"""
+    optional = {field["key"] for field in columns if field.get("optional")}
+    accepted = [keys]
+    trimmed = list(keys)
+    while trimmed and trimmed[-1] in optional:
+        trimmed = trimmed[:-1]
+        accepted.append(list(trimmed))
+    return accepted
+
 
 def parse_csv(contents, columns):
     keys = [field["key"] for field in columns]
+    accepted = _accepted_headers(keys, columns)
     try:
         reader = csv.DictReader(io.StringIO(contents.lstrip("\ufeff"), newline=""), strict=True)
-        if reader.fieldnames != keys:
+        header = reader.fieldnames
+        if header not in accepted:
             raise ValueError(f"CSV 表头应按此顺序填写：{', '.join(keys)}")
+        present = set(header)
         rows = []
         seen = set()
         for line, record in enumerate(reader, start=2):
@@ -18,7 +34,17 @@ def parse_csv(contents, columns):
                 raise ValueError("每份数据最多 5,000 条。")
             if None in record or None in record.values():
                 raise ValueError(f"第 {line} 行列数与表头不符。")
-            converted = {field["key"]: coerce(record[field["key"]].strip(), field, line) for field in columns}
+            converted = {}
+            for field in columns:
+                key = field["key"]
+                if key not in present:
+                    if not field.get("optional"):
+                        raise ValueError(f"CSV 缺少必填列：{key}")
+                    converted[key] = None
+                    continue
+                converted[key] = coerce(record[key].strip(), field, line)
+            if converted.get("gauge") is None:
+                converted["gauge"] = DEFAULT_GAUGE
             sample = converted["sample_id"]
             if sample in seen:
                 raise ValueError(f"第 {line} 行样本编号重复：{sample}")
